@@ -1,0 +1,68 @@
+<div class="admin stack">
+ <div class="bar"><button class="subtle" (click)="leave.emit()"><mc-icon name="back"/>Voltar ao mapa</button>
+ @if(active()){<button class="link-btn" (click)="logout()">Sair</button>}</div>
+ <h1>Revisão de relatos</h1>
+ @if(problem()){<p class="error" role="alert">{{problem()}}</p>}
+ @if(success()){<p class="notice" role="status">{{success()}}</p>}
+ @if(!active()){
+   <form class="pane stack login" (ngSubmit)="login()">
+    <h2>Acesso da moderação</h2>
+    <label>Senha<input type="password" required name="password" autocomplete="current-password" [(ngModel)]="password"></label>
+    <label>Código do autenticador<input inputmode="numeric" required autocomplete="one-time-code" maxlength="6" name="otp" [(ngModel)]="otp"></label>
+    <button class="action" [disabled]="busy()||!password||otp.length!==6">Entrar</button>
+   </form>
+ }@else{
+  <div class="tabs">
+   <button class="link-btn" [class.pressed]="tab==='inbox'" (click)="tab='inbox'">Fila ({{queue().length}})</button>
+   <button class="link-btn" [class.pressed]="tab==='source'" (click)="tab='source'">Adicionar fonte</button>
+   <button class="link-btn" [class.pressed]="tab==='public'" (click)="tab='public'">Publicações</button>
+  </div>
+  @if(tab==='inbox'){
+    <div class="bar small muted"><span>{{data.config().ai?'Triagem assistida disponível':'Revisão manual · IA desativada'}}</span><button class="subtle" (click)="run(load.bind(this))"><mc-icon name="refresh"/>Atualizar</button></div>
+    @for(entry of queue();track entry.id){
+     <article class="pane stack">
+      <h2>{{data.name(entry.draft.district)}} · {{entry.draft.place}}</h2>
+      <p>{{labels[entry.draft.category]}} · {{sourceName(entry.draft)}} · {{day(entry.draft.publishedAt)}}</p>
+      <p>Observação · {{day(entry.draft.observedAt)}}</p>
+      @if(entry.related){<a [href]="'#registro/'+entry.related" target="_blank" rel="noopener">Registro relacionado</a>}
+      @if(entry.draft.url){<a [href]="entry.draft.url" target="_blank" rel="noopener noreferrer">Conferir fonte original</a>}
+      @if(entry.raw){<p class="muted">{{entry.raw}}</p>}
+      @if(entry.advice;as a){<div class="notice"><strong>Sugestão da IA · {{a.verdict}}</strong><p>{{a.summary}}</p><p>Trecho a verificar — “{{a.evidence}}”</p></div>}
+      @else if(data.config().ai){<button class="link-btn" [disabled]="busy()" (click)="suggest(entry)">Analisar com IA</button>}
+      <label>Resumo público<textarea [(ngModel)]="entry.draft.note" maxlength="500"></textarea></label>
+      @if(matches(entry).length){
+       <label>Vínculo com registro do mesmo trecho<select [ngModel]="targets[entry.id]||''" (ngModelChange)="targets[entry.id]=$event">
+        <option value="">Publicar separadamente</option>
+        @for(match of matches(entry);track match.id){<option [value]="match.id">Atualizar · {{day(match.publishedAt)}} · {{match.place}}</option>}
+       </select></label>
+      }
+      <label>Situação temporal<select [ngModel]="states[entry.id]||'reported'" (ngModelChange)="states[entry.id]=$event">
+        <option value="reported">Registro datado</option><option value="archive">Histórico</option>
+        @if(targets[entry.id]&&entry.draft.source==='official'){<option value="closed">Encerramento informado</option>}
+      </select></label>
+      <div class="bar"><button class="link-btn" [disabled]="busy()" (click)="review(entry,true)">Descartar</button>
+       <button class="action" [disabled]="busy()" (click)="review(entry)">Aprovar e publicar</button></div>
+     </article>
+    }@empty{<div class="pane empty">Sem relatos aguardando revisão.</div>}
+  }@else if(tab==='source'){
+   <form class="pane stack" (ngSubmit)="save()">
+     <h2>Registro de fonte pública</h2>
+     <p>Use uma publicação da Prefeitura, Defesa Civil de SP, SP Águas, Notícias de Mogi, O Diário de Mogi ou Diário de Suzano. Confira os dados antes de aprovar.</p>
+     <label>Bairro<select name="district" required [(ngModel)]="article.district"><option value="">Selecione</option>@for(d of data.districts.values();track d.id){<option [value]="d.id">{{d.name}}</option>}</select></label>
+     <label>Tipo<select name="category" [(ngModel)]="article.category">@for(c of categories;track c[0]){<option [value]="c[0]">{{c[1]}}</option>}</select></label>
+     <label>Trecho ou referência pública<input required maxlength="120" name="place" [(ngModel)]="article.place"></label>
+     <label>URL da publicação<input required type="url" name="url" [(ngModel)]="article.url"></label>
+     <label>Data de publicação<input type="date" name="pub" required [(ngModel)]="article.publishedAt"></label>
+     <label>Data da observação, se conhecida<input type="date" name="obs" [(ngModel)]="article.observedAt"></label>
+     <label>Resumo autoral<textarea name="note" minlength="8" required maxlength="500" [(ngModel)]="article.note"></textarea></label>
+     <label>Trecho breve para conferir, sem dados pessoais (opcional)<textarea maxlength="1800" name="raw" [(ngModel)]="article.raw"></textarea></label>
+     <button class="action" [disabled]="busy()">Enviar para revisão</button>
+   </form>
+  }@else{
+   @for(b of data.records(); track b.id){
+    <div class="bar pane"><p><strong>{{data.name(b.district)}} · {{b.place}}</strong><br>{{day(b.publishedAt)}} · {{sourceName(b)}}</p>
+     <button class="link-btn" [disabled]="busy()" (click)="retract(b)">Reverter</button></div>
+   }
+  }
+ }
+</div>

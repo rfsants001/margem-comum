@@ -1,0 +1,54 @@
+<div class="modal">
+ <div class="bar"><h2>{{sent()?'Relato recebido':ctx.related?'Enviar atualização':'Relatar ocorrência'}}</h2><button class="icon-btn" mat-dialog-close aria-label="Fechar"><mc-icon name="x"/></button></div>
+ @if(sent()){
+   <p class="notice" role="status"><mc-icon name="check"/> Seu relato aguarda revisão e ainda não aparece no mapa.</p>
+   <p>Obrigado por contribuir. Não há prazo garantido de publicação.</p>
+   <button mat-dialog-close class="action">Concluir</button>
+ }@else if(data.config().mode==='disabled'){
+   <p class="notice">Novos envios estão pausados. Tente novamente mais tarde.</p><a href="https://www.mogidascruzes.sp.gov.br/" rel="noopener" target="_blank">Canais da Prefeitura</a>
+ }@else{
+   <p class="muted">Sem cadastro. O relato passa por revisão e não aciona socorro.</p>
+   @if(ctx.related){<p class="notice">Referência anterior · {{ctx.related.place}}. Confirme o local que você observou.</p>}
+   <form class="stack" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+     <mat-label>Bairro, rua ou CEP</mat-label>
+     <input matInput placeholder="Escolha um resultado" [value]="query" (input)="type($any($event.target).value)" [matAutocomplete]="places" required>
+     <mat-autocomplete #places [displayWith]="display" (optionSelected)="choose($event.option.value)">
+       @for(p of options();track p.street?.id||p.district.id){
+         <mat-option [value]="p">{{p.street?.name||p.district.name}}
+         @if(p.street){<small class="muted">{{p.district.name}} · {{postal(p.street.id)}}</small>}</mat-option>
+       }@empty{<mat-option disabled>Tente buscar o bairro.</mat-option>}
+     </mat-autocomplete>
+    </mat-form-field>
+    @if(district){
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+       <mat-label>Rua ou trecho (opcional)</mat-label>
+       <input matInput [matAutocomplete]="street" [value]="streetText" (input)="streetText=$any($event.target).value;streetId=null" placeholder="Sei só o bairro">
+       <mat-autocomplete #street [displayWith]="display" (optionSelected)="choose($event.option.value)">
+        @for(s of roads();track s.street!.id){<mat-option [value]="s">{{s.street!.name}}<small class="muted">{{postal(s.street!.id)}} · {{s.street!.alias}}</small></mat-option>}
+        @empty{<mat-option disabled>Você pode informar só o bairro.</mat-option>}
+       </mat-autocomplete>
+      </mat-form-field>
+      @if(streetText){<div class="bar small"><span>{{streetId?'CEP '+postal(streetId):'Escolha uma rua da lista.'}}</span><button type="button" class="subtle" (click)="only()">Sei só o bairro</button></div>}
+    }
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+     <mat-label>O que você observou?</mat-label>
+     <mat-select name="observation" [(ngModel)]="observation" required>
+      @for(o of observations;track o[0]){<mat-option [value]="o[0]">{{o[1]}}</mat-option>}
+     </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+     <mat-label>Quando você viu?</mat-label>
+     <mat-select name="timing" [(ngModel)]="timing" required>
+      @for(t of timings;track t[0]){<mat-option [value]="t[0]">{{t[1]}}</mat-option>}
+     </mat-select>
+    </mat-form-field>
+    @if(data.config().mode==='protected'){
+      <p class="small muted">A verificação contra spam usa o IP e sinais do navegador. <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">Privacidade</a></p>
+      <div #challenge></div>
+    }@else{<p class="small muted">Teste local · Verificação externa desativada. O envio fica neste computador.</p>}
+    @if(problem()){<p role="alert" class="error">{{problem()}}</p>}
+    <button type="submit" class="action" [disabled]="!canSend()"><mc-icon name="send"/>{{pending()?'Enviando…':'Enviar para revisão'}}</button>
+   </form>
+ }
+</div>
