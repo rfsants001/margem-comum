@@ -21,6 +21,7 @@
 .rio span{font-style:italic;color:#318baf;font-family:Georgia,serif;text-transform:none;letter-spacing:1px;font-size:14px;transform:translate(-50%,-50%) rotate(-18deg)}
 .via span{color:#6b777a;font-size:10px;font-weight:560;text-transform:none;letter-spacing:0;transform:translate(-50%,-50%) rotate(-6deg)}
 .wide .via,.wide .rio{display:none}
+.via span{transform:translate(-76%,-50%) rotate(-6deg)}
 .pin-shape{position:relative;border:2.7px solid white;background:var(--tone);width:40px;height:40px;border-radius:50% 50% 50% 12px;transform:rotate(-45deg);display:grid;place-content:center;color:white;box-shadow:-3px 4px 8px #0f314749;transition:scale .15s}
 .mc-pin:hover .pin-shape,.pin-shape.active{scale:1.14;outline:5px solid color-mix(in srgb,var(--tone) 23%,transparent)}
 .pin-shape svg{transform:rotate(45deg)}

@@ -61,11 +61,16 @@ export class GeoMap implements AfterViewInit, OnDestroy {
     if(this.current!==focus){
       this.current=focus
       const center=this.data.districts.get(focus)?.center
-      if(center)this.map.setView(center,14,{animate:false})
+      if(center){
+        const urban=this.inCenter(center)
+        if(!urban&&!this.borders())this.toggle()
+        this.map.setView(center,urban?14:12.5,{animate:false})
+      }
       else this.home()
     }
   })
  }
+ private inCenter([lat,lon]:Point){return lat>=-23.594&&lat<=-23.454&&lon>=-46.295&&lon<=-46.096}
  private home(){
    this.map.setView([-23.5117,-46.195],this.map.getSize().x<500?13.25:14,{animate:false})
  }
@@ -76,7 +81,7 @@ export class GeoMap implements AfterViewInit, OnDestroy {
    const attr=L.control.attribution({prefix:false}).addTo(this.map)
    attr.addAttribution('<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="/data/NOTICE.txt" target="_blank" rel="noopener">Prefeitura de Mogi</a>')
    this.layer.addTo(this.map)
-   this.resize=new ResizeObserver(()=>this.map.invalidateSize({pan:false}))
+   this.resize=new ResizeObserver(()=>this.map.invalidateSize({pan:true,animate:false}))
    this.resize.observe(this.surface.nativeElement)
    this.map.on('zoomend',()=>{this.restyle();this.mark(this.records(),this.selected())})
    this.mark(this.records(),this.selected())
@@ -128,7 +133,7 @@ export class GeoMap implements AfterViewInit, OnDestroy {
    render();this.map.on('zoomend',render)
    for(const [p,t,c] of [
      [[-23.5201549,-46.2191341],'Rio Tietê','rio'],[[-23.5116172,-46.170014],'Rio Tietê','rio'],
-     [[-23.513435,-46.1870284],'Av. Prof. Ismael Alves dos Santos','via']
+     [[-23.5136532,-46.183286],'Av. Ismael Alves dos Santos','via']
    ] as [Point,string,string][])text(p,t,c)
  }
  private restyle(){

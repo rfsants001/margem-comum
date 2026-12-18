@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,writeFileSync} from 'node:fs'
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {TOTP,Secret} from 'otpauth'
 import {createApp} from '../server/app.ts'
@@ -48,7 +48,7 @@ test('aprovação, deduplicação de código TOTP, histórico, reversão e logou
  const password=random(),salt=random(), totp=new TOTP({secret:new Secret()})
  writeFileSync(dir+'/admin.json',JSON.stringify({salt,digest:(await derive(password,salt)).toString('hex'),secret:totp.secret.base32}),{mode:0o600})
  const app=createApp({DATA_DIR:dir},false)
- t.after(()=>app.close())
+ t.after(async()=>{await app.close();rmSync(dir,{recursive:true,force:true})})
  let cookie=''
  const call=(url:string,payload?:object)=>app.inject({url:'/api/'+url,method:payload?'POST':'GET',headers:{...headers,cookie},payload})
  const credentials={password,otp:totp.generate()}
