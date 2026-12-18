@@ -1,135 +1,302 @@
 <header class="mast">
- <div class="shell bar">
-   <button class="brand" aria-label="Margem Comum, início" (click)="home()">
-    <img src="/mark.svg" alt="" width="42" height="42"><span class="wordmark">Margem <em>Comum</em></span>
-   </button>
-   <nav aria-label="Principal">
-     <button [class.active]="!review()" (click)="home()"><mc-icon name="map"/>Mapa</button>
-     <button (click)="menu('help')"><mc-icon name="help"/>Canais de ajuda</button>
-     <button (click)="menu('about')"><mc-icon name="info"/>Sobre</button>
-   </nav>
-   <div class="row">
-     <button class="action" aria-label="Relatar ocorrência" (click)="report()" [disabled]="!data.ready()"><mc-icon name="plus"/>Relatar<span class="wide-label"> ocorrência</span></button>
-     <button class="icon-btn mobile-only" aria-label="Menu" [matMenuTriggerFor]="mobileNav"><mc-icon name="list"/></button>
-   </div>
- </div>
+  <div class="shell bar">
+    <button class="brand" aria-label="Margem Comum, início" (click)="home()">
+      <img src="/mark.svg" alt="" width="42" height="42" /><span class="wordmark"
+        >Margem <em>Comum</em></span
+      >
+    </button>
+    <nav aria-label="Principal">
+      <button [class.active]="!review()" (click)="home()"><mc-icon name="map" />Mapa</button>
+      <button (click)="menu('help')"><mc-icon name="help" />Canais de ajuda</button>
+      <button (click)="menu('about')"><mc-icon name="info" />Sobre</button>
+    </nav>
+    <div class="row">
+      <button
+        class="action"
+        aria-label="Relatar ocorrência"
+        (click)="report()"
+        [disabled]="!data.ready()"
+      >
+        <mc-icon name="plus" />Relatar<span class="wide-label"> ocorrência</span>
+      </button>
+      <button class="icon-btn mobile-only" aria-label="Menu" [matMenuTriggerFor]="mobileNav">
+        <mc-icon name="list" />
+      </button>
+    </div>
+  </div>
 </header>
 <mat-menu #mobileNav>
- <button mat-menu-item (click)="home()">Mapa</button>
- <button mat-menu-item (click)="menu('help')">Canais de ajuda</button>
- <button mat-menu-item (click)="menu('about')">Sobre o projeto</button>
+  <button mat-menu-item (click)="home()">Mapa</button>
+  <button mat-menu-item (click)="menu('help')">Canais de ajuda</button>
+  <button mat-menu-item (click)="menu('about')">Sobre o projeto</button>
 </mat-menu>
 <main class="shell">
-@if(error()){
- <div class="empty"><p class="error">{{error()}}</p><button class="link-btn" (click)="init()">Tentar de novo</button><button class="link-btn" (click)="menu('help')">Canais oficiais</button></div>
-} @else if(!data.ready()){
- <mat-progress-bar mode="indeterminate" aria-label="Carregando mapa"/>
-} @else if(review()){
- @defer (on immediate){<mc-admin (leave)="home()"/>}
-} @else {
- <div class="heading">
-   <div>
-     <div class="city-label"><mc-icon name="pin"/>Mogi das Cruzes, SP</div>
-     <h1>Mapa de alagamentos</h1>
-   </div>
-   <div class="tools">
-    <button class="link-btn filter" [class.pressed]="category()||source()" [matMenuTriggerFor]="filters">
-     <mc-icon name="filter"/>Filtros @if(category()||source()){<b>{{(category()?1:0)+(source()?1:0)}}</b>}
-    </button>
-    <mat-menu #filters>
-     <div class="menu-title">Tipo de registro</div>
-     <button mat-menu-item (click)="setFilter('')">Todos os tipos @if(!category()){✓}</button>
-     @for(k of types;track k[0]){<button mat-menu-item (click)="setFilter(k[0])">{{k[1]}} @if(category()===k[0]){✓}</button>}
-     <div class="menu-title">Origem</div>
-     <button mat-menu-item (click)="back();source.set('')">Todas as fontes @if(!source()){✓}</button>
-     @for(o of origins;track o[0]){<button mat-menu-item (click)="back();source.set(o[0])">{{o[1]}} @if(source()===o[0]){✓}</button>}
-    </mat-menu>
-    <div class="view-switch mobile-only">
-      <button [class.on]="!mobileList()" (click)="mobileList.set(false)"><mc-icon name="map"/>Mapa</button>
-      <button [class.on]="mobileList()" (click)="mobileList.set(true)"><mc-icon name="list"/>Lista</button>
+  @if (error()) {
+    <div class="empty">
+      <p class="error">{{ error() }}</p>
+      <button class="link-btn" (click)="init()">Tentar de novo</button
+      ><button class="link-btn" (click)="menu('help')">Canais oficiais</button>
     </div>
-   </div>
- </div>
- @if(data.offline()){<div class="error bar" role="alert">Sem conexão com a API. Os registros podem estar desatualizados.<button (click)="refresh()">Tentar de novo</button></div>}
- <div class="time-banner">
-   <mc-icon name="history"/>
-   <span>@if(historical()){<strong>Acervo histórico</strong> <span class="sep">·</span> Registros de dezembro de 2026. }@else{<strong>Informações datadas.</strong> }
-    A situação atual pode ter mudado.</span>
-   <button (click)="menu('about')">Como funciona <mc-icon name="right"/></button>
- </div>
- @if(!selected() && copy()){<p class="notice">{{copy()}}</p>}
- <div class="workspace" [class.list-mode]="mobileList()">
-  <section class="geo pane" aria-label="Mapa interativo">
-    <mc-map [records]="shown()" [focus]="selected()?.district || district()" [selected]="selected()?.id||''" [category]="category()" (filter)="setFilter($event)" (pick)="pick($event)" (group)="group($event)"/>
-    <div class="lookup">
-      <mc-icon name="search"/>
-      <input type="text" aria-label="Buscar bairro, rua ou CEP" autocomplete="off" maxlength="110" placeholder="Buscar bairro, rua ou CEP" [matAutocomplete]="auto" [value]="query()" (input)="typing($any($event.target).value)"/>
-      @if(query()){<button (click)="typing('')" aria-label="Limpar busca"><mc-icon name="x"/></button>}
-      <mat-autocomplete #auto (optionSelected)="choose($event.option.value)" [displayWith]="displaySuggestion" [autoActiveFirstOption]="!!query().trim()">
-        @for(opt of options();track opt.street?.id||opt.district.id){
-         <mat-option [value]="opt">{{opt.street?.name||opt.district.name}}
-         @if(opt.street){<small class="muted">{{opt.district.name}} · {{postal(opt.street.id)}}</small>}</mat-option>
-        }
-      </mat-autocomplete>
-    </div>
-  </section>
-  <aside class="sidebar pane" #side aria-label="Lista de registros">
-    @if(selected(); as item){
-      <div class="detail">
-        <div class="bar">
-         <button class="subtle" (click)="back()"><mc-icon name="back"/>Todos os registros</button>
-         <button class="icon-btn" aria-label="Copiar link" matTooltip="Copiar link" (click)="share()"><mc-icon name="link"/></button>
-        </div>
-        @if(copy()){<p class="notice" role="status">{{copy()}}</p>}
-        <div class="block">
-         <span [class]="'label '+item.category"><mc-icon [name]="item.category"/>{{categories[item.category]}}</span>
-         <h2>{{data.name(item.district)}}</h2>
-         <p>{{item.place}}</p>
-        </div>
-        <p>{{item.note}}</p>
-        <div class="notice">{{freshness(item)}} · O marcador representa o bairro. Não indica o limite da água nem as condições de circulação.</div>
-        <dl>
-          <dt>Observação</dt><dd>{{day(item.observedAt)}}</dd>
-          <dt>Publicação</dt><dd>{{day(item.publishedAt)}}</dd>
-          <dt>Conferência</dt><dd>{{day(item.checkedAt)}}</dd>
-          <dt>Origem</dt><dd>{{sources[item.source]}}</dd>
-        </dl>
-        @if(item.url){<a class="link-btn" [href]="item.url" target="_blank" rel="noopener noreferrer">{{sourceName(item)}} <mc-icon name="out"/></a>}
-        @else{<p class="small muted">Relato comunitário revisado, sem confirmação externa.</p>}
-        @if(historyError()){<small>Não foi possível consultar versões anteriores.</small>}
-        @for(old of history(); track $index){<div class="previous"><strong>{{day(old.publishedAt)}}</strong><p>{{old.note}}</p>@if(old.url){<a [href]="old.url" target="_blank" rel="noopener">{{sourceName(old)}}</a>}</div>}
-        <button class="action" (click)="report(item)"><mc-icon name="plus"/>Tenho uma atualização</button>
-        <button class="subtle" (click)="menu('help')"><mc-icon name="help"/>Ver canais de ajuda</button>
-      </div>
-    }@else{
-     <div class="list-head">
-       <div class="bar">
-        <h2>Registros <b aria-live="polite">{{shown().length}}</b>
-         <button class="subtle refresh" [disabled]="updating()" aria-label="Atualizar registros" matTooltip="Atualizar registros" (click)="refresh()"><mc-icon name="refresh"/></button>
-        </h2>
-        <button class="subtle sort" (click)="descending.set(!descending())" [attr.aria-label]="descending()?'Ordenar por mais antigos':'Ordenar por mais recentes'"><mc-icon name="sort"/>{{descending()?'Mais recentes':'Mais antigos'}}</button>
-       </div>
-       @if(hasFilter()){<div class="bar reset"><span>{{district()?'Bairro · '+data.name(district()):query()}} {{categoryName()}} {{sourceLabel()}}</span><button class="subtle" (click)="clear()">Limpar</button></div>}
-     </div>
-     @for(item of shown();track item.id){
-       <button [class]="'entry '+item.category" (click)="pick(item)">
-          <span class="badge"><mc-icon [name]="item.category"/></span>
-          <span class="entry-copy">
-            <strong>{{data.name(item.district)}}</strong>
-            <span>{{item.place===data.name(item.district)?sourceName(item):item.place}}</span>
-            <span class="meta"><b>{{categories[item.category]}}</b><i>·</i>{{day(item.publishedAt)}}</span>
-          </span>
-          <mc-icon name="right"/>
-       </button>
-     }@empty{
-       <div class="empty"><mc-icon name="search"/><h3>Sem registros para esta busca</h3><p>Isso não confirma que o local esteja livre de alagamentos.</p><button class="link-btn" (click)="clear()">Limpar filtros</button></div>
-     }
+  } @else if (!data.ready()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando mapa" />
+  } @else if (review()) {
+    @defer (on immediate) {
+      <mc-admin (leave)="home()" />
     }
-  </aside>
- </div>
-}
+  } @else {
+    <div class="heading">
+      <div>
+        <div class="city-label"><mc-icon name="pin" />Mogi das Cruzes, SP</div>
+        <h1>Mapa de alagamentos</h1>
+      </div>
+      <div class="tools">
+        <button
+          class="link-btn filter"
+          [class.pressed]="category() || source()"
+          [matMenuTriggerFor]="filters"
+        >
+          <mc-icon name="filter" />Filtros
+          @if (category() || source()) {
+            <b>{{ (category() ? 1 : 0) + (source() ? 1 : 0) }}</b>
+          }
+        </button>
+        <mat-menu #filters>
+          <div class="menu-title">Tipo de registro</div>
+          <button mat-menu-item (click)="setFilter('')">
+            Todos os tipos
+            @if (!category()) {
+              ✓
+            }
+          </button>
+          @for (k of types; track k[0]) {
+            <button mat-menu-item (click)="setFilter(k[0])">
+              {{ k[1] }}
+              @if (category() === k[0]) {
+                ✓
+              }
+            </button>
+          }
+          <div class="menu-title">Origem</div>
+          <button mat-menu-item (click)="back(); source.set('')">
+            Todas as fontes
+            @if (!source()) {
+              ✓
+            }
+          </button>
+          @for (o of origins; track o[0]) {
+            <button mat-menu-item (click)="back(); source.set(o[0])">
+              {{ o[1] }}
+              @if (source() === o[0]) {
+                ✓
+              }
+            </button>
+          }
+        </mat-menu>
+        <div class="view-switch mobile-only">
+          <button [class.on]="!mobileList()" (click)="mobileList.set(false)">
+            <mc-icon name="map" />Mapa
+          </button>
+          <button [class.on]="mobileList()" (click)="mobileList.set(true)">
+            <mc-icon name="list" />Lista
+          </button>
+        </div>
+      </div>
+    </div>
+    @if (data.offline()) {
+      <div class="error bar" role="alert">
+        Sem conexão com a API. Os registros podem estar desatualizados.<button (click)="refresh()">
+          Tentar de novo
+        </button>
+      </div>
+    }
+    <div class="time-banner">
+      <mc-icon name="history" />
+      <span>
+        @if (historical()) {
+          <strong>Acervo histórico</strong> <span class="sep">·</span> Registros de dezembro de 2026.
+        } @else {
+          <strong>Informações datadas.</strong>
+        }
+        A situação atual pode ter mudado.</span
+      >
+      <button (click)="menu('about')">Como funciona <mc-icon name="right" /></button>
+    </div>
+    @if (!selected() && copy()) {
+      <p class="notice">{{ copy() }}</p>
+    }
+    <div class="workspace" [class.list-mode]="mobileList()">
+      <section class="geo pane" aria-label="Mapa interativo">
+        <mc-map
+          [records]="shown()"
+          [focus]="selected()?.district || district()"
+          [selected]="selected()?.id || ''"
+          [category]="category()"
+          (filter)="setFilter($event)"
+          (pick)="pick($event)"
+          (group)="group($event)"
+        />
+        <div class="lookup">
+          <mc-icon name="search" />
+          <input
+            type="text"
+            aria-label="Buscar bairro, rua ou CEP"
+            autocomplete="off"
+            maxlength="110"
+            placeholder="Buscar bairro, rua ou CEP"
+            [matAutocomplete]="auto"
+            [value]="query()"
+            (input)="typing($any($event.target).value)"
+          />
+          @if (query()) {
+            <button (click)="typing('')" aria-label="Limpar busca"><mc-icon name="x" /></button>
+          }
+          <mat-autocomplete
+            #auto
+            (optionSelected)="choose($event.option.value)"
+            [displayWith]="displaySuggestion"
+            [autoActiveFirstOption]="!!query().trim()"
+          >
+            @for (opt of options(); track opt.street?.id || opt.district.id) {
+              <mat-option [value]="opt"
+                >{{ opt.street?.name || opt.district.name }}
+                @if (opt.street) {
+                  <small class="muted">{{ opt.district.name }} · {{ postal(opt.street.id) }}</small>
+                }
+              </mat-option>
+            }
+          </mat-autocomplete>
+        </div>
+      </section>
+      <aside class="sidebar pane" #side aria-label="Lista de registros">
+        @if (selected(); as item) {
+          <div class="detail">
+            <div class="bar">
+              <button class="subtle" (click)="back()"><mc-icon name="back" />Todos os registros</button>
+              <button
+                class="icon-btn"
+                aria-label="Copiar link"
+                matTooltip="Copiar link"
+                (click)="share()"
+              >
+                <mc-icon name="link" />
+              </button>
+            </div>
+            @if (copy()) {
+              <p class="notice" role="status">{{ copy() }}</p>
+            }
+            <div class="block">
+              <span [class]="'label ' + item.category"
+                ><mc-icon [name]="item.category" />{{ categories[item.category] }}</span
+              >
+              <h2>{{ data.name(item.district) }}</h2>
+              <p>{{ item.place }}</p>
+            </div>
+            <p>{{ item.note }}</p>
+            <div class="notice">
+              {{ freshness(item) }} · O marcador representa o bairro. Não indica o limite da água nem as
+              condições de circulação.
+            </div>
+            <dl>
+              <dt>Observação</dt>
+              <dd>{{ day(item.observedAt) }}</dd>
+              <dt>Publicação</dt>
+              <dd>{{ day(item.publishedAt) }}</dd>
+              <dt>Conferência</dt>
+              <dd>{{ day(item.checkedAt) }}</dd>
+              <dt>Origem</dt>
+              <dd>{{ sources[item.source] }}</dd>
+            </dl>
+            @if (item.url) {
+              <a class="link-btn" [href]="item.url" target="_blank" rel="noopener noreferrer"
+                >{{ sourceName(item) }} <mc-icon name="out"
+              /></a>
+            } @else {
+              <p class="small muted">Relato comunitário revisado, sem confirmação externa.</p>
+            }
+            @if (historyError()) {
+              <small>Não foi possível consultar versões anteriores.</small>
+            }
+            @for (old of history(); track $index) {
+              <div class="previous">
+                <strong>{{ day(old.publishedAt) }}</strong>
+                <p>{{ old.note }}</p>
+                @if (old.url) {
+                  <a [href]="old.url" target="_blank" rel="noopener">{{ sourceName(old) }}</a>
+                }
+              </div>
+            }
+            <button class="action" (click)="report(item)">
+              <mc-icon name="plus" />Tenho uma atualização
+            </button>
+            <button class="subtle" (click)="menu('help')">
+              <mc-icon name="help" />Ver canais de ajuda
+            </button>
+          </div>
+        } @else {
+          <div class="list-head">
+            <div class="bar">
+              <h2>
+                Registros <b aria-live="polite">{{ shown().length }}</b>
+                <button
+                  class="subtle refresh"
+                  [disabled]="updating()"
+                  aria-label="Atualizar registros"
+                  matTooltip="Atualizar registros"
+                  (click)="refresh()"
+                >
+                  <mc-icon name="refresh" />
+                </button>
+              </h2>
+              <button
+                class="subtle sort"
+                (click)="descending.set(!descending())"
+                [attr.aria-label]="
+                  descending() ? 'Ordenar por mais antigos' : 'Ordenar por mais recentes'
+                "
+              >
+                <mc-icon name="sort" />{{ descending() ? 'Mais recentes' : 'Mais antigos' }}
+              </button>
+            </div>
+            @if (hasFilter()) {
+              <div class="bar reset">
+                <span
+                  >{{ district() ? 'Bairro · ' + data.name(district()) : query() }} {{ categoryName() }}
+                  {{ sourceLabel() }}</span
+                ><button class="subtle" (click)="clear()">Limpar</button>
+              </div>
+            }
+          </div>
+          @for (item of shown(); track item.id) {
+            <button [class]="'entry ' + item.category" (click)="pick(item)">
+              <span class="badge"><mc-icon [name]="item.category" /></span>
+              <span class="entry-copy">
+                <strong>{{ data.name(item.district) }}</strong>
+                <span>{{
+                  item.place === data.name(item.district) ? sourceName(item) : item.place
+                }}</span>
+                <span class="meta"
+                  ><b>{{ categories[item.category] }}</b
+                  ><i>·</i>{{ day(item.publishedAt) }}</span
+                >
+              </span>
+              <mc-icon name="right" />
+            </button>
+          } @empty {
+            <div class="empty">
+              <mc-icon name="search" />
+              <h3>Sem registros para esta busca</h3>
+              <p>Isso não confirma que o local esteja livre de alagamentos.</p>
+              <button class="link-btn" (click)="clear()">Limpar filtros</button>
+            </div>
+          }
+        }
+      </aside>
+    </div>
+  }
 </main>
 <footer class="shell bar">
- <span class="row"><mc-icon name="shield"/>Iniciativa comunitária independente</span>
- <button class="subtle" (click)="menu('help')"><mc-icon name="phone"/>Canais oficiais de ajuda<mc-icon name="out"/></button>
+  <span class="row"><mc-icon name="shield" />Iniciativa comunitária independente</span>
+  <button class="subtle" (click)="menu('help')">
+    <mc-icon name="phone" />Canais oficiais de ajuda<mc-icon name="out" />
+  </button>
 </footer>

@@ -1,44 +1,282 @@
-.canvas,mc-map{position:absolute;inset:0;z-index:0}
-.canvas{background:#e3eeea;font-family:'Inter Variable',sans-serif}
-.lookup,.map-buttons,.zoom,.legend{position:absolute;z-index:3;display:flex;gap:8px}
-.map-buttons,.zoom{right:17px;flex-direction:column}
-.map-buttons{top:17px}.zoom{bottom:34px;gap:0;border-radius:12px;overflow:hidden}
-.lookup,.map-buttons button,.zoom,.legend{box-shadow:0 2px 9px #1e3a4324,0 0 0 1px #183f4412}
-.map-buttons button,.zoom button{border:none;width:42px;height:42px}
-.zoom button{border-radius:0}.zoom button+button{border-top:1px solid var(--edge)}
-.lookup{top:17px;left:17px;align-items:center;width:min(calc(100% - 100px),350px);height:48px;border-radius:12px;background:white;padding:0 14px;color:var(--dim);gap:11px}
-.lookup input{background:white;border:0;min-width:0;width:100%;padding:0;outline:0;font-size:14px;font-weight:480;color:var(--ink)}
-.lookup:focus-within{outline:2px solid var(--brand)}
-.lookup input::placeholder{color:#687c84;opacity:1}
-.lookup button{display:flex}
-.legend{left:17px;bottom:20px;border-radius:12px;padding:0 15px;gap:16px;background:white}
-.legend button{height:42px;display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink);font-weight:600}
-.legend button.dimmed{opacity:.47}
-.legend i{width:11px;height:11px;background:var(--tone);border-radius:50%}
-.map-text,.mc-pin{background:none;border:0}
-.map-text{pointer-events:none}
-.map-text span{position:absolute;transform:translate(-50%,5px);display:block;white-space:nowrap;color:#4f6765;font-size:11px;line-height:1.1;letter-spacing:.035em;font-weight:700;text-transform:uppercase;text-shadow:0 0 3px #fff,0 0 3px #fff,0 1px 2px white,-1px -1px 2px white}
-.rio span{font-style:italic;color:#318baf;font-family:Georgia,serif;text-transform:none;letter-spacing:1px;font-size:14px;transform:translate(-50%,-50%) rotate(-18deg)}
-.via span{color:#6b777a;font-size:10px;font-weight:560;text-transform:none;letter-spacing:0;transform:translate(-50%,-50%) rotate(-6deg)}
-.wide .via,.wide .rio{display:none}
-.via span{transform:translate(-76%,-50%) rotate(-6deg)}
-.pin-shape{position:relative;border:2.7px solid white;background:var(--tone);width:40px;height:40px;border-radius:50% 50% 50% 12px;transform:rotate(-45deg);display:grid;place-content:center;color:white;box-shadow:-3px 4px 8px #0f314749;transition:scale .15s}
-.mc-pin:hover .pin-shape,.pin-shape.active{scale:1.14;outline:5px solid color-mix(in srgb,var(--tone) 23%,transparent)}
-.pin-shape svg{transform:rotate(45deg)}
-.pin-shape b{position:absolute;right:-9px;top:8px;background:#163e43;color:white;border:1.5px solid white;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;font-size:11px;transform:rotate(45deg)}
-.leaflet-container .leaflet-control-attribution{font-size:10px;background:#ffffffd9;color:var(--body)}
-.leaflet-container .leaflet-control-attribution a{color:#255d67}
-.map-note{position:absolute;top:100px;left:10%;width:80%;z-index:3}
-@media(max-width:1050px){.legend{gap:12px;padding:0 10px}.legend button{font-size:11px;gap:5px}}
-@media(max-width:880px){
- .list-mode .lookup{left:0;top:0;width:100%;box-shadow:none;border:1px solid var(--edge)}
- .lookup input{font-size:16px}
+.canvas,
+mc-map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
-@media(max-width:590px){
- .lookup{top:11px;left:11px;width:calc(100% - 22px);height:44px}
- .map-buttons,.zoom{right:10px}.map-buttons{top:68px}.zoom{bottom:74px}
- .map-buttons button,.zoom button{width:36px;height:36px;--i:17px}
- .legend{left:10px;right:10px;bottom:23px;gap:0;justify-content:space-evenly;padding:0 3px}
- .legend i{width:8px;height:8px}.legend button{font-size:10.5px;gap:4px;height:35px}
- .pin-shape{scale:.88}.map-text span{font-size:10px}
+.canvas {
+  background: #e3eeea;
+  font-family: 'Inter Variable', sans-serif;
+}
+.lookup,
+.map-buttons,
+.zoom,
+.legend {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+.map-buttons,
+.zoom {
+  right: 17px;
+  flex-direction: column;
+}
+.map-buttons {
+  top: 17px;
+}
+.zoom {
+  bottom: 34px;
+  gap: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.lookup,
+.map-buttons button,
+.zoom,
+.legend {
+  box-shadow:
+    0 2px 9px #1e3a4324,
+    0 0 0 1px #183f4412;
+}
+.map-buttons button,
+.zoom button {
+  border: none;
+  width: 42px;
+  height: 42px;
+}
+.zoom button {
+  border-radius: 0;
+}
+.zoom button + button {
+  border-top: 1px solid var(--edge);
+}
+.lookup {
+  top: 17px;
+  left: 17px;
+  align-items: center;
+  width: min(calc(100% - 100px), 350px);
+  height: 48px;
+  border-radius: 12px;
+  background: white;
+  padding: 0 14px;
+  color: var(--dim);
+  gap: 11px;
+}
+.lookup input {
+  background: white;
+  border: 0;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  outline: 0;
+  font-size: 14px;
+  font-weight: 480;
+  color: var(--ink);
+}
+.lookup:focus-within {
+  outline: 2px solid var(--brand);
+}
+.lookup input::placeholder {
+  color: #687c84;
+  opacity: 1;
+}
+.lookup button {
+  display: flex;
+}
+.legend {
+  left: 17px;
+  bottom: 20px;
+  border-radius: 12px;
+  padding: 0 15px;
+  gap: 16px;
+  background: white;
+}
+.legend button {
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.legend button.dimmed {
+  opacity: 0.47;
+}
+.legend i {
+  width: 11px;
+  height: 11px;
+  background: var(--tone);
+  border-radius: 50%;
+}
+.map-text,
+.mc-pin {
+  background: none;
+  border: 0;
+}
+.map-text {
+  pointer-events: none;
+}
+.map-text span {
+  position: absolute;
+  transform: translate(-50%, 5px);
+  display: block;
+  white-space: nowrap;
+  color: #4f6765;
+  font-size: 11px;
+  line-height: 1.1;
+  letter-spacing: 0.035em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 1px 2px white,
+    -1px -1px 2px white;
+}
+.rio span {
+  font-style: italic;
+  color: #318baf;
+  font-family: Georgia, serif;
+  text-transform: none;
+  letter-spacing: 1px;
+  font-size: 14px;
+  transform: translate(-50%, -50%) rotate(-18deg);
+}
+.via span {
+  color: #6b777a;
+  font-size: 10px;
+  font-weight: 560;
+  text-transform: none;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%) rotate(-6deg);
+}
+.wide .via,
+.wide .rio {
+  display: none;
+}
+.via span {
+  transform: translate(-76%, -50%) rotate(-6deg);
+}
+.pin-shape {
+  position: relative;
+  border: 2.7px solid white;
+  background: var(--tone);
+  width: 40px;
+  height: 40px;
+  border-radius: 50% 50% 50% 12px;
+  transform: rotate(-45deg);
+  display: grid;
+  place-content: center;
+  color: white;
+  box-shadow: -3px 4px 8px #0f314749;
+  transition: scale 0.15s;
+}
+.mc-pin:hover .pin-shape,
+.pin-shape.active {
+  scale: 1.14;
+  outline: 5px solid color-mix(in srgb, var(--tone) 23%, transparent);
+}
+.pin-shape svg {
+  transform: rotate(45deg);
+}
+.pin-shape b {
+  position: absolute;
+  right: -9px;
+  top: 8px;
+  background: #163e43;
+  color: white;
+  border: 1.5px solid white;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 11px;
+  transform: rotate(45deg);
+}
+.leaflet-container .leaflet-control-attribution {
+  font-size: 10px;
+  background: #ffffffd9;
+  color: var(--body);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: #255d67;
+}
+.map-note {
+  position: absolute;
+  top: 100px;
+  left: 10%;
+  width: 80%;
+  z-index: 3;
+}
+@media (max-width: 1050px) {
+  .legend {
+    gap: 12px;
+    padding: 0 10px;
+  }
+  .legend button {
+    font-size: 11px;
+    gap: 5px;
+  }
+}
+@media (max-width: 880px) {
+  .list-mode .lookup {
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none;
+    border: 1px solid var(--edge);
+  }
+  .lookup input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 590px) {
+  .lookup {
+    top: 11px;
+    left: 11px;
+    width: calc(100% - 22px);
+    height: 44px;
+  }
+  .map-buttons,
+  .zoom {
+    right: 10px;
+  }
+  .map-buttons {
+    top: 68px;
+  }
+  .zoom {
+    bottom: 74px;
+  }
+  .map-buttons button,
+  .zoom button {
+    width: 36px;
+    height: 36px;
+    --i: 17px;
+  }
+  .legend {
+    left: 10px;
+    right: 10px;
+    bottom: 23px;
+    gap: 0;
+    justify-content: space-evenly;
+    padding: 0 3px;
+  }
+  .legend i {
+    width: 8px;
+    height: 8px;
+  }
+  .legend button {
+    font-size: 10.5px;
+    gap: 4px;
+    height: 35px;
+  }
+  .pin-shape {
+    scale: 0.88;
+  }
+  .map-text span {
+    font-size: 10px;
+  }
 }
