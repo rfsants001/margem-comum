@@ -1,0 +1,16 @@
+Margem Comum | Dados cartográficos • ODbL 1.0
+https://opendatacommons.org/licenses/odbl/1-0/
+
+locations.json e borders.json
+Prefeitura de Mogi das Cruzes, julho de 2023. Recursos municipais identificados como ODbL.
+https://dados.mogidascruzes.sp.gov.br/dataset/logradouros-mogi-das-cruzes-sp-correios/resource/91d57ac7-d1f3-41e6-80d5-5937ad4a9c2c
+https://dados.mogidascruzes.sp.gov.br/dataset/mapa-04-plano-diretor-abairramento
+Nomes normalizados, identificadores locais e geometrias simplificadas. Os centros representam bairros.
+
+base.json
+© OpenStreetMap contributors. Extrato de 18/12/2026 via Overpass.
+https://www.openstreetmap.org/copyright
+Vias, espaços verdes e hidrografia do núcleo urbano. Linhas simplificadas. Não usar para navegação.
+
+A base derivada está disponível em JSON neste diretório, sob ODbL.
+Os textos editoriais de archive.json têm links para as notícias de origem. A imprensa mantém os direitos sobre os materiais originais.
