@@ -30,6 +30,7 @@ export function createApp(env:NodeJS.ProcessEnv,front=true){
  const salt=random()
  const sessions=new Map<string,number>()
  const inflight=new Set<string>()
+ let logins=0
  const purge=setInterval(()=>{
    for(const [id,end] of sessions)if(end<Date.now())sessions.delete(id)
    store.sweep()
@@ -88,8 +89,12 @@ export function createApp(env:NodeJS.ProcessEnv,front=true){
     limit('access',25,300)
     requireThat(account,'Painel sem conta configurada. Execute npm run admin:setup no servidor e reinicie o serviço.',503)
     fields(req.body,['password','otp'])
-    const step=await verify(account,text(req.body.password,1,140),text(req.body.otp,6,6))
-    requireThat(store.consumeTotp(step),'Aguarde um novo código do autenticador.',401)
+    requireThat(logins<2,'Autenticação ocupada. Tente novamente em instantes.',429)
+    logins++
+    try{
+      const step=await verify(account,text(req.body.password,1,140),text(req.body.otp,6,6))
+      requireThat(store.consumeTotp(step),'Aguarde um novo código do autenticador.',401)
+    }finally{logins--}
     const token=random()
     sessions.set(hash(token),Date.now()+3600000)
     reply.header('set-cookie',cookie(token,3600))

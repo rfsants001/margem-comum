@@ -1,11 +1,12 @@
 import {createHash, randomBytes,scrypt,timingSafeEqual} from 'node:crypto'
-import {promisify} from 'node:util'
 import {TOTP} from 'otpauth'
 import {requireThat} from './catalog.ts'
 
 export const hash=(value:string)=>createHash('sha256').update(value).digest('hex')
 export const random=()=>randomBytes(32).toString('hex')
-export const derive=async(password:string,salt:string)=>(await promisify(scrypt)(password,salt,64)) as Buffer
+export const derive=(password:string,salt:string)=>new Promise<Buffer>((resolve,reject)=>{
+ scrypt(password,salt,64,{N:2**16,r:8,p:2,maxmem:96*1024*1024},(err,key)=>err?reject(err):resolve(key))
+})
 export interface Account{salt:string;digest:string;secret:string}
 export async function verify(user:Account,password:string,otp:string){
  const derived=await derive(password,user.salt)

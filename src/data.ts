@@ -3,7 +3,8 @@ import { type Catalog, type Bulletin,type AppConfig, type Street,type District, 
 
 const session=crypto.randomUUID()
 export async function request<T>(url:string,body?:unknown):Promise<T>{
-  const response=await fetch(url,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json','x-mc-session':session},body:JSON.stringify(body)})
+  const signal=AbortSignal.timeout(25000)
+  const response=await fetch(url,body===undefined?{signal}:{signal,method:'POST',headers:{'content-type':'application/json','x-mc-session':session},body:JSON.stringify(body)})
   if(!response.ok){
     const result=await response.json().catch(()=>({}))
     throw new Error(result.error||'Não foi possível completar a operação.')

@@ -50,7 +50,7 @@
     </div>
    </div>
  </div>
- @if(data.offline()){<div class="error bar" role="alert">Sem conexão com a API. Os registros podem estar desatualizados.<button (click)="data.refresh()">Atualizar</button></div>}
+ @if(data.offline()){<div class="error bar" role="alert">Sem conexão com a API. Os registros podem estar desatualizados.<button (click)="refresh()">Tentar de novo</button></div>}
  <div class="time-banner">
    <mc-icon name="history"/>
    <span>@if(historical()){<strong>Acervo histórico</strong> <span class="sep">·</span> Registros de dezembro de 2026. }@else{<strong>Informações datadas.</strong> }
@@ -104,7 +104,9 @@
     }@else{
      <div class="list-head">
        <div class="bar">
-        <h2>Registros <b>{{shown().length}}</b></h2>
+        <h2>Registros <b aria-live="polite">{{shown().length}}</b>
+         <button class="subtle refresh" [disabled]="updating()" aria-label="Atualizar registros" matTooltip="Atualizar registros" (click)="refresh()"><mc-icon name="refresh"/></button>
+        </h2>
         <button class="subtle sort" (click)="descending.set(!descending())" [attr.aria-label]="descending()?'Ordenar por mais antigos':'Ordenar por mais recentes'"><mc-icon name="sort"/>{{descending()?'Mais recentes':'Mais antigos'}}</button>
        </div>
        @if(hasFilter()){<div class="bar reset"><span>{{district()?'Bairro · '+data.name(district()):query()}} {{categoryName()}} {{sourceLabel()}}</span><button class="subtle" (click)="clear()">Limpar</button></div>}

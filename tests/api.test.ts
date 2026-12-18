@@ -89,6 +89,41 @@ test('curadoria distingue o trecho e o tempo, exige origem permitida e preserva 
  assert.throws(()=>validateUpdate(draft,{...draft,observedAt:'2025-12-15'}))
  assert.equal(communityDraft({...make(),timing:'unknown'},undefined).draft.observedAt,null)
 })
+test('restrições editoriais valem antes da IA e da publicação',()=>{
+ for (const patch of [
+   {place:'Endereço de contato teste@example.org'}, {raw:'Acesse https://example.org'},
+   {note:'Solicitar PIX para a campanha'}, {raw:'Contato (11) 90000-0000'},
+   {url:'https://www.mogidascruzes.sp.gov.br/'}, {url:'https://example.org/boletim'}
+ ]) assert.throws(()=>editorialDraft({...article,...patch}))
+ const {draft}=editorialDraft({...article,url:'https://www.mogidascruzes.sp.gov.br/noticia/boletim?ref=local#teste'})
+ assert.equal(draft.source,'official')
+ assert.equal(draft.url,'https://www.mogidascruzes.sp.gov.br/noticia/boletim')
+})
+test('indisponibilidade da IA conserva o envio e a aprovação manual',async()=>{
+ const s=storage(':memory:')
+ try{
+  const review=editorialDraft(article)
+  s.append(review)
+  await assert.rejects(triage(review,[],'teste',async()=>new Response(null,{status:503})))
+  assert.equal(s.queue()[0].advice,null)
+  s.change(review.id,{action:'publish',state:'archive',note:article.note})
+  assert.equal(s.find(review.id)?.note,article.note)
+ }finally{s.db.close()}
+})
+test('expiração independente da fila privada e da trilha de auditoria',()=>{
+ const s=storage(':memory:')
+ try{
+   const review=editorialDraft(article)
+   s.append(review)
+   s.retract('centro-water')
+   s.db.prepare('UPDATE inbox SET created=?').run(Date.now()-31*86400000)
+   s.db.prepare('UPDATE decisions SET at=?').run(new Date(Date.now()-91*86400000).toISOString())
+   s.sweep()
+   assert.equal(s.queue().length,0)
+   assert.equal(s.db.prepare('SELECT count(*) n FROM decisions').get()?.n,0)
+   assert.equal(s.find('centro-water'),undefined)
+ } finally{s.db.close()}
+})
 test('antispam exige sucesso, ação e domínio configurados',async()=>{
  for(const patch of [{success:false},{action:'login'},{hostname:'fora.invalid'}]){
     await assert.rejects(checkToken('test','token','mogi.example',async()=>Response.json({action:'report',hostname:'mogi.example',success:true,...patch})))

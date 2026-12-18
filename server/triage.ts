@@ -1,7 +1,7 @@
 import {requireThat, fields, text} from './catalog.ts'
 import type {Review,Advice,Bulletin} from '../shared/model.ts'
 
-// Não envia credenciais, identificadores de rede, contatos ou URLs ao modelo.
+// Apenas rascunhos e trechos editoriais. O revisor deve remover dados pessoais na origem.
 export async function triage(entry:Review,nearby:Bulletin[],key:string,send:typeof fetch=fetch):Promise<Advice>{
   const input=JSON.stringify({bairro:entry.draft.district,trecho:entry.draft.place,
     relato:entry.draft.note,data:entry.draft.observedAt,origem:entry.draft.source,

@@ -28,7 +28,10 @@
       @if(entry.draft.url){<a [href]="entry.draft.url" target="_blank" rel="noopener noreferrer">Conferir fonte original</a>}
       @if(entry.raw){<p class="muted">{{entry.raw}}</p>}
       @if(entry.advice;as a){<div class="notice"><strong>Sugestão da IA · {{a.verdict}}</strong><p>{{a.summary}}</p><p>Trecho a verificar — “{{a.evidence}}”</p></div>}
-      @else if(data.config().ai){<button class="link-btn" [disabled]="busy()" (click)="suggest(entry)">Analisar com IA</button>}
+      @else if(data.config().ai){
+        <p class="small muted">A análise envia o rascunho original, o trecho e até três registros do bairro à OpenAI. Confira se o conteúdo está livre de dados pessoais.</p>
+        <button class="link-btn" [disabled]="busy()" (click)="suggest(entry)">Analisar com IA</button>
+      }
       <label>Resumo público<textarea [(ngModel)]="entry.draft.note" maxlength="500"></textarea></label>
       @if(matches(entry).length){
        <label>Vínculo com registro do mesmo trecho<select [ngModel]="targets[entry.id]||''" (ngModelChange)="targets[entry.id]=$event">

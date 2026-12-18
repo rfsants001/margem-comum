@@ -33,6 +33,7 @@ export class App {
  review=signal(false)
  mobileList=signal(false)
  historyError=signal(false)
+ updating=signal(false)
  @ViewChild('side') side?:ElementRef<HTMLElement>
  @ViewChild(GeoMap) map?:GeoMap
  day=day;freshness=freshness;sourceName=sourceName;categories=categories;sources=sources;postal=postal
@@ -57,6 +58,11 @@ export class App {
  async init(){
     this.error.set('')
     try{await this.data.init();this.route()}catch{this.error.set('Não foi possível carregar os registros. Verifique sua conexão e tente novamente.')}
+ }
+ async refresh(){
+   if(this.updating())return
+   this.updating.set(true)
+   try{await this.data.refresh();this.route()}finally{this.updating.set(false)}
  }
  @HostListener('window:hashchange')
  route(){

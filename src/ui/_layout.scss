@@ -31,6 +31,9 @@
 .subtle{display:inline-flex;align-items:center;gap:6px;--i:17px;color:var(--brand);font-size:14px;font-weight:650}
 .subtle:hover,.time-banner button:hover{text-decoration:underline}
 .sort{font-size:13px;color:var(--dim);font-weight:560}
+.refresh{height:26px;width:26px;justify-content:center;color:var(--dim);--i:16px}
+.refresh:disabled{opacity:.4}
+@media(max-width:380px){.sort mc-icon{display:none}.list-head .bar{gap:4px}.list-head .refresh{width:19px}}
 .reset{color:var(--dim);font-size:13px;margin-top:10px;overflow-wrap:anywhere}
 .entry{display:flex;align-items:center;gap:14px;width:100%;padding:18px 21px;text-align:left;border-bottom:1px solid #e6ecec;transition:background .15s}
 .entry:hover,.entry:focus-visible{background:#f4faf8;outline-offset:-3px}

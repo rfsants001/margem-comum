@@ -8,6 +8,8 @@
    <p class="notice">Novos envios estão pausados. Tente novamente mais tarde.</p><a href="https://www.mogidascruzes.sp.gov.br/" rel="noopener" target="_blank">Canais da Prefeitura</a>
  }@else{
    <p class="muted">Sem cadastro. O relato passa por revisão e não aciona socorro.</p>
+   <p class="small muted">Se aprovado, o local escolhido, a observação e o horário aproximado poderão ficar públicos. Você pode informar só o bairro.</p>
+   @if(data.config().ai){<p class="small muted">A moderação pode enviar essas escolhas à OpenAI para auxiliar a análise.</p>}
    @if(ctx.related){<p class="notice">Referência anterior · {{ctx.related.place}}. Confirme o local que você observou.</p>}
    <form class="stack" (ngSubmit)="submit()">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
