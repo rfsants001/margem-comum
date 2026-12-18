@@ -1,0 +1,11 @@
+docs/
+node_modules/
+.angular/
+dist/
+.env*
+!.env.example
+var/
+*.sqlite*
+*.log
+playwright-report/
+test-results/
